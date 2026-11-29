@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QUẢN LÝ CÔNG VIỆC PHÒNG ĐIỀU DƯỠNG</title>
+<meta name="theme-color" content="#0b1f3a">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QLCV Điều dưỡng">
+<style>
+html,body{margin:0;height:100%;background:#0b1f3a;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a}
+#app{position:fixed;inset:0;border:0;width:100%;height:100%;background:#f4f6f9;display:none}
+.wrap{min-height:100%;display:grid;place-items:center;padding:24px;box-sizing:border-box}
+.box{background:#fff;border-radius:20px;padding:28px;max-width:420px;width:100%;box-sizing:border-box;box-shadow:0 30px 80px rgba(0,0,0,.3);text-align:center}
+.logo{width:72px;height:72px;margin:0 auto 14px;border-radius:18px;display:block}
+h1{font-size:18px;margin:0 0 4px;color:#0b1f3a}.sub{color:#64748b;margin:0 0 18px;font-size:14px}
+textarea{width:100%;box-sizing:border-box;min-height:84px;border:1px solid #d5dce7;border-radius:12px;padding:10px;font:inherit;font-size:14px}
+button{width:100%;height:46px;margin-top:12px;border:0;border-radius:12px;background:#0b1f3a;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.alt{background:#fff;color:#0b1f3a;border:1px solid #d5dce7}
+.err{color:#e11d48;font-size:13.5px;min-height:1.2em;margin-top:8px}
+#bar{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:none;gap:6px;z-index:9}
+#bar a{display:block;background:rgba(11,31,58,.85);color:#e6c97f;font-size:12px;padding:6px 10px;border-radius:999px;text-decoration:none}
+#load{position:fixed;inset:0;display:none;place-items:center;color:#e6c97f;background:#0b1f3a;z-index:8}
+</style>
+</head>
+<body>
+<div class="wrap" id="setup" hidden>
+ <div class="box">
+  <img class="logo" src="icon-192.png" alt="">
+  <h1>QUẢN LÝ CÔNG VIỆC<br>PHÒNG ĐIỀU DƯỠNG</h1>
+  <p class="sub">Lần đầu sử dụng: dán link cá nhân (nhân viên) hoặc Link quản lý (Trưởng phòng) vào ô dưới. App sẽ nhớ link trên máy này.</p>
+  <textarea id="url" placeholder="https://script.google.com/macros/s/.../exec?k=..."></textarea>
+  <div class="err" id="err"></div>
+  <button id="save">Lưu và mở app</button>
+ </div>
+</div>
+<div id="load"><div>Đang mở...</div></div>
+<iframe id="app" title="Quản lý công việc" allow="clipboard-write"></iframe>
+<div id="bar"><a href="#" id="reset">Đổi link</a></div>
+<script>
+const KEY='qlcv_link',OK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?k=[\w-]+$/;
+const $=id=>document.getElementById(id);
+function clean(u){u=(u||'').trim();try{const x=new URL(u);const k=x.searchParams.get('k');return k?x.origin+x.pathname+'?k='+k:u}catch(e){return u}}
+function open_(u){$('setup').hidden=true;$('load').style.display='grid';const f=$('app');f.onload=()=>{$('load').style.display='none'};f.src=u;f.style.display='block';$('bar').style.display='flex';setTimeout(()=>$('bar').style.display='none',6000)}
+function show(){$('setup').hidden=false}
+// link truyền qua địa chỉ (#l=...) khi cài lần đầu
+const h=new URLSearchParams(location.hash.slice(1)).get('l');
+if(h&&OK.test(clean(h))){localStorage.setItem(KEY,clean(h));history.replaceState(null,'',location.pathname)}
+const saved=localStorage.getItem(KEY);
+saved?open_(saved):show();
+$('save').onclick=()=>{const u=clean($('url').value);if(!OK.test(u)){$('err').textContent='Link chưa đúng. Hãy dán nguyên link Trưởng phòng gửi (có chứa script.google.com và ?k=).';return}localStorage.setItem(KEY,u);open_(u)};
+$('reset').onclick=e=>{e.preventDefault();if(confirm('Xóa link đã lưu và nhập link khác?')){localStorage.removeItem(KEY);location.reload()}};
+let t;document.addEventListener('touchstart',e=>{if(e.touches.length===3){$('bar').style.display='flex';clearTimeout(t);t=setTimeout(()=>$('bar').style.display='none',6000)}});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
