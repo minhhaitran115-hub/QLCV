@@ -51,6 +51,7 @@ function show(){$('setup').hidden=false}
 // link truyền qua địa chỉ (#l=...) khi cài lần đầu
 const h=new URLSearchParams(location.hash.slice(1)).get('l');
 if(h&&OK.test(clean(h))){localStorage.setItem(KEY,clean(h));history.replaceState(null,'',location.pathname)}
+addEventListener('hashchange',()=>{if(/^#l=/.test(location.hash))location.reload()});
 const saved=localStorage.getItem(KEY);
 saved?open_(saved):show();
 $('save').onclick=()=>{const u=clean($('url').value);if(!OK.test(u)){$('err').textContent='Link chưa đúng. Hãy dán nguyên link Trưởng phòng gửi (có chứa script.google.com và ?k=).';return}localStorage.setItem(KEY,u);open_(u)};
