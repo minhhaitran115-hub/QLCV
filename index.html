@@ -46,14 +46,17 @@ button.alt{background:#fff;color:#0b1f3a;border:1px solid #d5dce7}
 const KEY='qlcv_link',OK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec(\?k=[\w-]+)?$/;
 const $=id=>document.getElementById(id);
 function clean(u){u=(u||'').trim();try{const x=new URL(u);const k=x.searchParams.get('k');return k?x.origin+x.pathname+'?k='+k:(/\/exec$/.test(x.pathname)?x.origin+x.pathname:u)}catch(e){return u}}
-function open_(u){$('setup').hidden=true;$('load').style.display='grid';const f=$('app');f.onload=()=>{$('load').style.display='none'};f.src=u;f.style.display='block';$('bar').style.display='flex';setTimeout(()=>$('bar').style.display='none',6000)}
+// iPhone, iPad và Safari chặn cookie Google trong khung nhúng (lỗi 401), nên mở thẳng trang app
+const NOFRAME=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(/Safari\//.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|Edg|OPR|Android/.test(navigator.userAgent));
+function open_(u){if(NOFRAME){$('setup').hidden=true;$('load').style.display='grid';location.replace(u);return}$('setup').hidden=true;$('load').style.display='grid';const f=$('app');f.onload=()=>{$('load').style.display='none'};f.src=u;f.style.display='block';$('bar').style.display='flex';setTimeout(()=>$('bar').style.display='none',6000)}
 function show(){$('setup').hidden=false}
 // link truyền qua địa chỉ (#l=...) khi cài lần đầu
 const h=new URLSearchParams(location.hash.slice(1)).get('l');
 if(h&&OK.test(clean(h))){localStorage.setItem(KEY,clean(h));history.replaceState(null,'',location.pathname)}
 addEventListener('hashchange',()=>{if(/^#l=/.test(location.hash))location.reload()});
 const saved=localStorage.getItem(KEY);
-saved?open_(saved):show();
+// mở trang này với #doi để nhập link khác
+if(location.hash==='#doi'){localStorage.removeItem(KEY);history.replaceState(null,'',location.pathname);show()}else saved?open_(saved):show();
 $('save').onclick=()=>{const u=clean($('url').value);if(!OK.test(u)){$('err').textContent='Link chưa đúng. Hãy dán nguyên link Trưởng phòng gửi (có chứa script.google.com).';return}localStorage.setItem(KEY,u);open_(u)};
 $('reset').onclick=e=>{e.preventDefault();if(confirm('Xóa link đã lưu và nhập link khác?')){localStorage.removeItem(KEY);location.reload()}};
 let t;document.addEventListener('touchstart',e=>{if(e.touches.length===3){$('bar').style.display='flex';clearTimeout(t);t=setTimeout(()=>$('bar').style.display='none',6000)}});
